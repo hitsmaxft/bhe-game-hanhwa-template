@@ -1,0 +1,14 @@
+/build/
+/vendor/
+/inputs/
+[Aa][Gg][Ee][Nn][Tt][Ss].[Ll][Oo][Cc][Aa][Ll].[Mm][Dd]
+*.gba
+*.nds
+*.sav
+*.srm
+*.state
+*.bps
+*.ips
+*.xdelta
+__pycache__/
+.DS_Store
