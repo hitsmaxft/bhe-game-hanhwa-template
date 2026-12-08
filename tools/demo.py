@@ -27,7 +27,7 @@ def csv_rows(path, required):
 def alphabet():
     table = {chr(code): (code, 6) for code in range(32, 127) if chr(code) not in "{}"}
     table.update(CONTROL)
-    for row in csv_rows(ROOT / "data/demo/glyphs.csv", {"code", "char", "advance_px"}):
+    for row in csv_rows(ROOT / "data/font/demo.csv", {"code", "char", "advance_px"}):
         code, char, width = int(row["code"], 16), row["char"], int(row["advance_px"])
         if not (0x80 <= code <= 0xFF and len(char) == 1 and width > 0):
             raise ValueError(f"Invalid synthetic glyph {row}")
