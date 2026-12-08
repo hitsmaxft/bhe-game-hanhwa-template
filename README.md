@@ -22,7 +22,7 @@ skills/      Agent 入门指引
 
 ## 运行合成示例
 
-使用 Python 3.10+，仅需标准库。输入是脚本生成的二进制，使用 [示例字表](data/font/demo.csv) 和 [示例译文](data/text/demo.csv)。接入实际游戏时替换读写适配器，并在目标 ROM 上验收。
+使用 Python 3.10+，仅需标准库。输入是脚本生成的二进制，使用 [单字体字表](data/font/README.md) 和 [示例译文](data/text/demo.csv)。接入实际游戏时替换读写适配器，并在目标 ROM 上验收。
 
 ```sh
 python3 tools/demo.py fixture build/demo/source.bin

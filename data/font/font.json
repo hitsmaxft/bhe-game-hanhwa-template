@@ -1,0 +1,6 @@
+{
+  "name": "Synthetic demo bitmap",
+  "source": "Original 8x8 dot patterns included in this template",
+  "cell_width_px": 8,
+  "cell_height_px": 8
+}

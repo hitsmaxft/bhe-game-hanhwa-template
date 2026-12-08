@@ -2,6 +2,7 @@
 import argparse
 import csv
 import hashlib
+import json
 import re
 from pathlib import Path
 
@@ -27,13 +28,37 @@ def csv_rows(path, required):
 def alphabet():
     table = {chr(code): (code, 6) for code in range(32, 127) if chr(code) not in "{}"}
     table.update(CONTROL)
-    for row in csv_rows(ROOT / "data/font/demo.csv", {"code", "char", "advance_px"}):
-        code, char, width = int(row["code"], 16), row["char"], int(row["advance_px"])
-        if not (0x80 <= code <= 0xFF and len(char) == 1 and width > 0):
+    folder = ROOT / "data/font"
+    font = json.loads((folder / "font.json").read_text(encoding="utf-8"))
+    columns, rows = font["cell_width_px"], font["cell_height_px"]
+    glyphs = {}
+    for row in csv_rows(folder / "glyphs.csv", {"glyph_id", "unicode", "advance_px", "bitmap"}):
+        glyph_id, char = row["glyph_id"], row["unicode"]
+        advance = int(row["advance_px"])
+        if not re.fullmatch(r"[0-9]{4}", glyph_id) or glyph_id in glyphs:
+            raise ValueError(f"Invalid or duplicate glyph ID {glyph_id!r}")
+        if len(char) != 1 or advance <= 0:
             raise ValueError(f"Invalid synthetic glyph {row}")
+        if row["bitmap"] != f"glyphs/{glyph_id}.txt":
+            raise ValueError(f"{glyph_id}: unexpected bitmap path")
+        bitmap = (folder / row["bitmap"]).read_text(encoding="ascii").splitlines()
+        if len(bitmap) != rows or any(len(line) != columns or set(line) - {".", "#"} for line in bitmap):
+            raise ValueError(f"{glyph_id}: bitmap does not match the declared font grid")
+        glyphs[glyph_id] = char, advance
+
+    mapped = set()
+    for row in csv_rows(folder / "mapping.csv", {"rom_code", "glyph_id"}):
+        glyph_id = row["glyph_id"]
+        code = int(row["rom_code"], 16)
+        if glyph_id not in glyphs or glyph_id in mapped or not 0x80 <= code <= 0xFF:
+            raise ValueError(f"Invalid synthetic mapping {row}")
+        char, advance = glyphs[glyph_id]
         if char in table or any(code == item[0] for item in table.values()):
-            raise ValueError(f"Duplicate synthetic glyph {row}")
-        table[char] = code, width
+            raise ValueError(f"Duplicate character or code in mapping {row}")
+        mapped.add(glyph_id)
+        table[char] = code, advance
+    if mapped != glyphs.keys():
+        raise ValueError(f"Unmapped glyph IDs: {sorted(glyphs.keys() - mapped)}")
     return table
 
 
